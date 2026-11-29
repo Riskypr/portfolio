@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom"; 
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Code, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, Code, ArrowUpRight, ChevronLeft, ChevronRight, RotateCw, ExternalLink, ArrowRight, Layers } from "lucide-react";
 import ExpandableText from "./ExpandableText";
 
 
@@ -16,6 +16,10 @@ interface ProjectData {
     images: string[];   
     liveUrl?: string | null;
     repoUrl?: string;
+    pushedAt?: string;
+    stars?: number;
+    forks?: number;
+    language?: string | null;
 }
 
 interface FolderShowcaseProps {
@@ -31,14 +35,36 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
     useEffect(() => {
         setMounted(true);
         if (isOpen) {
-            document.body.style.overflow = "hidden"; 
+            document.body.style.overflow = "hidden";
         } else {
             document.body.style.overflow = "";
         }
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setIsOpen(false);
+        };
+        if (isOpen) window.addEventListener("keydown", handleKeyDown);
         return () => {
             document.body.style.overflow = "";
+            window.removeEventListener("keydown", handleKeyDown);
         };
     }, [isOpen]);
+
+    const currentImage = project.images[currentImgIdx] || "";
+    const isPlaceholderImage = currentImage.includes("project-placeholder");
+    const displayUrl = project.liveUrl
+        ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
+        : project.repoUrl
+            ? project.repoUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
+            : `${project.title.toLowerCase().replace(/\s+/g, "-")}.app`;
+    const primaryActionUrl = project.liveUrl || project.repoUrl || "#";
+    const formattedPushDate = project.pushedAt
+        ? new Date(project.pushedAt).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+        })
+        : null;
+    const techList = project.tech.length > 0 ? project.tech : [project.category];
 
     const nextImage = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -137,123 +163,282 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
             {mounted && createPortal(
                 <AnimatePresence>
                     {isOpen && (
-                        <div className="fixed inset-0 z-[999] flex items-end md:items-center justify-center p-0 md:p-4 ">
+                        <div className="fixed inset-0 z-[999] flex items-end md:items-center justify-center p-0 md:p-4">
                             {/* Latar Belakang Blur */}
                             <motion.div
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
                                 onClick={() => setIsOpen(false)}
-                                className="fixed inset-0 bg-black/80 "
+                                className="fixed inset-0 bg-black/75 backdrop-blur-sm"
                             />
 
                             {/* Konten Kotak Modal */}
                             <motion.div
-                                initial={{ y: "100%", opacity: 0.5 }}
-                                animate={{ y: 0, opacity: 1 }}
-                                exit={{ y: "100%", opacity: 0.5 }}
-                                transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                                className="relative w-full max-w-xl bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.08)] md:shadow-[0_24px_50px_rgba(0,0,0,0.07)] rounded-t-2xl md:rounded-2xl overflow-hidden z-10 flex flex-col max-h-[100%] md:max-h-[100%]"
+                                initial={{ y: 40, opacity: 0, scale: 0.98 }}
+                                animate={{ y: 0, opacity: 1, scale: 1 }}
+                                exit={{ y: 40, opacity: 0, scale: 0.98 }}
+                                transition={{ type: "spring", damping: 28, stiffness: 320 }}
+                                className="relative z-10 flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_24px_70px_rgba(0,0,0,0.28)] md:rounded-[28px]"
                             >
-                                <button
-                                    onClick={() => setIsOpen(false)}
-                                    className="absolute top-4 right-4 p-1.5 rounded-full border border-neutral-200/80 bg-white/90 backdrop-blur-sm text-neutral-400 hover:text-black hover:bg-white shadow-sm transition-colors z-30 cursor-pointer"
-                                >
-                                    <X className="w-4 h-4" />
-                                </button>
-
-                               {/*  Gambar carousel */}
-                                <div className="relative md:aspect-[16/10] w-full bg-neutral-50 overflow-hidden group/carousel border-b border-neutral-100">
-                                    <motion.img
-                                        key={currentImgIdx}
-                                        src={project.images[currentImgIdx]}
-                                        alt={`${project.title} screenshot ${currentImgIdx + 1}`}
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        transition={{ duration: 0.2 }}
-                                        className="w-full h-full object-cover"
-                                    />
-
-                                    {project.images.length > 1 && (
-                                        <>
-                                            <button
-                                                onClick={prevImage}
-                                                className="absolute left-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full border border-neutral-200 bg-white/90 shadow-sm text-neutral-600 hover:text-black transition-all opacity-0 group-hover/carousel:opacity-100"
-                                            >
-                                                <ChevronLeft className="w-4 h-4" />
-                                            </button>
-                                            <button
-                                                onClick={nextImage}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full border border-neutral-200 bg-white/90 shadow-sm text-neutral-600 hover:text-black transition-all opacity-0 group-hover/carousel:opacity-100"
-                                            >
-                                                <ChevronRight className="w-4 h-4" />
-                                            </button>
-
-                                            <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
-                                                {project.images.map((_, i) => (
-                                                    <div
-                                                        key={i}
-                                                        className={`h-1.5 rounded-full transition-all duration-200 ${i === currentImgIdx ? "w-4 bg-black" : "w-1.5 bg-neutral-300"}`}
-                                                    />
-                                                ))}
+                                {/* Header Modal */}
+                                <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-5 py-4 sm:px-6">
+                                    <div className="flex min-w-0 items-center gap-3">
+                                        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white shadow-sm">
+                                            <Layers className="size-4" />
+                                        </div>
+                                        <div className="min-w-0 text-left">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <h4 className="truncate text-base font-bold tracking-tight text-neutral-950">
+                                                    {project.title}
+                                                </h4>
+                                                <span className="inline-flex items-center rounded-full border border-neutral-200/80 bg-neutral-100 px-2.5 py-0.5 text-[10px] font-medium text-neutral-600">
+                                                    {project.category}
+                                                </span>
                                             </div>
-                                        </>
-                                    )}
-                                </div>
-
-                                {/* Konten Modal */}
-                                <div className="p-6 flex flex-col gap-5 text-left overflow-y-auto">
-                                    <div>
-                                        <span className="text-[10px] uppercase tracking-widest text-neutral-400 block mb-1">
-                                            {project.category}
-                                        </span>
-                                        <h4 className="text-xl font-black text-black tracking-tight">
-                                            {project.title}
-                                        </h4>
+                                            <p className="mt-0.5 truncate text-xs text-neutral-500">
+                                                {techList.slice(0, 4).join(" · ")}
+                                            </p>
+                                        </div>
                                     </div>
 
-                                    <ExpandableText text={project.desc} />
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsOpen(false)}
+                                        aria-label="Tutup modal"
+                                        className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-black"
+                                    >
+                                        <X className="size-4" />
+                                    </button>
+                                </div>
 
-                                    {/* <div>
-                                        <div className="flex items-center gap-1.5 text-neutral-400 text-[10px] uppercase tracking-wider mb-2.5">
-                                            <Code className="w-3.5 h-3.5" />
-                                            <span>Technologies Used</span>
+                                {/* Body Scrollable */}
+                                <div className="flex flex-col gap-5 overflow-y-auto px-5 py-5 text-left sm:px-6">
+                                    {/* Dark Browser Mockup Preview */}
+                                    <div className="overflow-hidden rounded-2xl border border-neutral-800/80 bg-[#141416] text-white shadow-inner">
+                                        {/* Top Browser Bar */}
+                                        <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="size-2.5 rounded-full bg-neutral-700" />
+                                                <span className="size-2.5 rounded-full bg-neutral-700" />
+                                                <span className="size-2.5 rounded-full bg-neutral-700" />
+                                            </div>
+                                            <span className="max-w-[65%] truncate font-mono text-[11px] text-neutral-400">
+                                                {displayUrl}
+                                            </span>
+                                            <RotateCw className="size-3.5 text-neutral-500" />
                                         </div>
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {project.tech.map((techItem, index) => (
+
+                                        {/* Preview Content */}
+                                        {!isPlaceholderImage ? (
+                                            <div className="relative aspect-[16/9] w-full overflow-hidden bg-neutral-900 group/carousel">
+                                                <motion.img
+                                                    key={currentImgIdx}
+                                                    src={currentImage}
+                                                    alt={`${project.title} screenshot ${currentImgIdx + 1}`}
+                                                    initial={{ opacity: 0 }}
+                                                    animate={{ opacity: 1 }}
+                                                    transition={{ duration: 0.2 }}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                                {project.images.length > 1 && (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            onClick={prevImage}
+                                                            aria-label="Previous image"
+                                                            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/60 p-1.5 text-white/80 opacity-0 backdrop-blur transition hover:text-white group-hover/carousel:opacity-100"
+                                                        >
+                                                            <ChevronLeft className="size-4" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={nextImage}
+                                                            aria-label="Next image"
+                                                            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/60 p-1.5 text-white/80 opacity-0 backdrop-blur transition hover:text-white group-hover/carousel:opacity-100"
+                                                        >
+                                                            <ChevronRight className="size-4" />
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <div className="px-4 py-8 sm:px-5 sm:py-10">
+                                                <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                                                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span className="text-[9px] font-semibold uppercase tracking-wider text-neutral-400">
+                                                                Status
+                                                            </span>
+                                                            <span className="text-[11px] font-bold text-white">
+                                                                {project.liveUrl ? "Live" : "Repo"}
+                                                            </span>
+                                                        </div>
+                                                        <div className="mt-3 space-y-1.5">
+                                                            <div className="h-1.5 w-4/5 rounded-full bg-white/[0.07]" />
+                                                            <div className="h-1.5 w-3/5 rounded-full bg-white/[0.04]" />
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span className="text-[9px] font-semibold uppercase tracking-wider text-neutral-400">
+                                                                Stack
+                                                            </span>
+                                                            <span className="truncate text-[11px] font-bold text-white">
+                                                                {project.language || techList[0] || "Web"}
+                                                            </span>
+                                                        </div>
+                                                        <div className="mt-3 space-y-1.5">
+                                                            <div className="h-1.5 w-full rounded-full bg-white/[0.07]" />
+                                                            <div className="h-1.5 w-2/3 rounded-full bg-white/[0.04]" />
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span className="text-[9px] font-semibold uppercase tracking-wider text-neutral-400">
+                                                                {project.stars !== undefined ? "Stars" : "Tags"}
+                                                            </span>
+                                                            <span className="text-[11px] font-bold text-white">
+                                                                {project.stars !== undefined ? project.stars : techList.length}
+                                                            </span>
+                                                        </div>
+                                                        <div className="mt-3 space-y-1.5">
+                                                            <div className="h-1.5 w-3/4 rounded-full bg-white/[0.07]" />
+                                                            <div className="h-1.5 w-1/2 rounded-full bg-white/[0.04]" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* Bottom Browser Bar */}
+                                        <div className="flex items-center justify-between border-t border-white/[0.05] px-4 py-2.5 text-[11px]">
+                                            <span className="font-mono text-neutral-400">
+                                                Status: {project.liveUrl ? "Production Live" : "Public Repository"}
+                                            </span>
+                                            <span className="inline-flex items-center gap-1.5 font-medium text-white">
+                                                <span className="size-1.5 rounded-full bg-white" />
+                                                {project.repoUrl ? "GitHub Sync" : "Featured Build"}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Ringkasan Proyek */}
+                                    <div>
+                                        <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                                            Ringkasan Proyek
+                                        </span>
+                                        <div className="mt-2">
+                                            <ExpandableText text={project.desc} />
+                                        </div>
+                                    </div>
+
+                                    {/* 3 Info Cards */}
+                                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                                        <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/90 p-3.5">
+                                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+                                                {formattedPushDate ? "Last Push" : "Status"}
+                                            </span>
+                                            <p className="mt-1 truncate text-sm font-bold text-neutral-950">
+                                                {formattedPushDate || (project.liveUrl ? "Live App" : "Showcase")}
+                                            </p>
+                                            <span className="mt-0.5 block text-[11px] text-neutral-500">
+                                                {project.repoUrl ? "GitHub Synced" : "Production Ready"}
+                                            </span>
+                                        </div>
+
+                                        <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/90 p-3.5">
+                                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+                                                Primary Stack
+                                            </span>
+                                            <p className="mt-1 truncate text-sm font-bold text-neutral-950">
+                                                {project.language || techList[0] || "Web"}
+                                            </p>
+                                            <span className="mt-0.5 block text-[11px] text-neutral-500">
+                                                {techList.length} {techList.length > 1 ? "Technologies" : "Technology"}
+                                            </span>
+                                        </div>
+
+                                        <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/90 p-3.5">
+                                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+                                                {project.stars !== undefined ? "Community" : "Access"}
+                                            </span>
+                                            <p className="mt-1 truncate text-sm font-bold text-neutral-950">
+                                                {project.stars !== undefined ? `${project.stars} Stars` : "Public"}
+                                            </p>
+                                            <span className="mt-0.5 block text-[11px] text-neutral-500">
+                                                {project.forks !== undefined ? `${project.forks} Forks` : "Open Access"}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Teknologi Digunakan */}
+                                    <div>
+                                        <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                                            Teknologi Digunakan
+                                        </span>
+                                        <div className="mt-2.5 flex flex-wrap gap-2">
+                                            {techList.map((techItem, index) => (
                                                 <span
                                                     key={index}
-                                                    className="text-[10px] font-medium px-2.5 py-1 bg-neutral-50 text-neutral-800 border border-neutral-200/60 rounded-md"
+                                                    className="rounded-xl border border-neutral-200/80 bg-neutral-50 px-3 py-1.5 text-xs font-medium text-neutral-800"
                                                 >
                                                     {techItem}
                                                 </span>
                                             ))}
                                         </div>
-                                    </div> */}
+                                    </div>
+                                </div>
 
-                                   {/* Action Buttons */}
-                                    <div className="flex gap-3 border-t border-neutral-100 pt-4 pb-2 md:pb-0">
-                                        <a
-                                            href={project.liveUrl || project.repoUrl || "#"}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex-1 p-4 rounded-xl bg-black text-xs font-bold uppercase tracking-wider text-white hover:bg-neutral-800 transition-colors flex items-center justify-center gap-1.5 group"
+                                {/* Footer Action Bar */}
+                                <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-neutral-100 bg-white px-5 py-4 sm:px-6">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsOpen(false)}
+                                            className="cursor-pointer rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-black"
                                         >
-                                            <span>{project.liveUrl ? "View Live Site" : "View Repository"}</span>
-                                            <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                                        </a>
-                                        {project.liveUrl && project.repoUrl && (
+                                            Tutup
+                                        </button>
+
+                                        {project.repoUrl && (
                                             <a
                                                 href={project.repoUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="flex-1 p-4 rounded-xl border border-neutral-200 text-xs font-bold uppercase tracking-wider text-black hover:bg-neutral-50 transition-colors flex items-center justify-center gap-1.5"
+                                                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 hover:text-black"
                                             >
-                                                GitHub
-                                                <ArrowUpRight className="w-3.5 h-3.5" />
+                                                <Code className="size-3.5" />
+                                                <span>GitHub</span>
+                                            </a>
+                                        )}
+
+                                        {project.liveUrl && (
+                                            <a
+                                                href={project.liveUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 hover:text-black"
+                                            >
+                                                <ExternalLink className="size-3.5" />
+                                                <span>Live Demo</span>
                                             </a>
                                         )}
                                     </div>
+
+                                    {primaryActionUrl !== "#" && (
+                                        <a
+                                            href={primaryActionUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="group inline-flex items-center gap-2 rounded-full bg-neutral-950 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-neutral-800"
+                                        >
+                                            <span>{project.liveUrl ? "Kunjungi Live Demo" : "Lihat Repository"}</span>
+                                            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                                        </a>
+                                    )}
                                 </div>
                             </motion.div>
                         </div>

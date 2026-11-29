@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import React, { useState } from "react";
-// import Layers from "@/components/Lanyard";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 import { Compass, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -44,7 +43,7 @@ export default function AboutSection() {
                 <div className="flex flex-col items-center md:items-start text-center md:text-left">
                     <div className="relative w-full h-74 aspect-[4/5] max-w-[320px] mb-6 group overflow-hidden rounded-2xl border border-neutral-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
                         <img
-                            src="/me.png"
+                            src="/me.jpg"
                             alt="Risky Prasetyo"
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                         />

@@ -21,6 +21,10 @@ interface Project {
   images: string[];
   liveUrl: string | null;
   repoUrl?: string;
+  pushedAt?: string;
+  stars?: number;
+  forks?: number;
+  language?: string | null;
 }
 
 export default function ProjectsSection({
