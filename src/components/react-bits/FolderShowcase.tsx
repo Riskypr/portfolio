@@ -319,11 +319,7 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                         )}
 
                                         {/* Bottom Browser Bar */}
-                                        <div className="flex items-center justify-between border-t border-white/[0.05] px-3.5 py-2 text-[10px] sm:px-4 sm:py-2.5 sm:text-[11px]">
-                                            <span className="inline-flex items-center gap-1.5 font-mono text-neutral-400">
-                                                <span className="size-1.5 rounded-full bg-emerald-400 md:hidden" />
-                                                Status: {project.liveUrl ? "Production Live" : "Public Repository"}
-                                            </span>
+                                        <div className="flex items-center justify-end border-t border-white/[0.05] px-3.5 py-2 text-[10px] sm:px-4 sm:py-2.5 sm:text-[11px]">
                                             <span className="inline-flex items-center gap-1.5 font-medium text-white">
                                                 <span className="hidden size-1.5 rounded-full bg-white md:inline-block" />
                                                 {project.repoUrl ? "GitHub Sync" : "Featured Build"}

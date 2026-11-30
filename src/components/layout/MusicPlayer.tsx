@@ -204,7 +204,7 @@ export default function MusicPlayer() {
                 onEnded={() => setCurrentTime(0)}
             />
 
-            {isRadioVisible && isPlaying && showLyrics && activeLyric && (
+            {isPlaying && showLyrics && activeLyric && (
                 <div
                     key={selectedTrack.id}
                     aria-live="polite"
@@ -217,10 +217,6 @@ export default function MusicPlayer() {
                         <span className="size-2 rounded-full bg-[#28c840]" />
                         <span className="ml-2 rounded-md border border-white/[0.08] bg-white/[0.045] px-2 py-1 font-mono text-[9px] text-white/65">
                             feelings.js
-                        </span>
-                        <span className="ml-auto flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.16em] text-emerald-300/80">
-                            <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
-                            live sync
                         </span>
                     </div>
 
