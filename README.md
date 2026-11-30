@@ -5,11 +5,11 @@ Personal portfolio website for **Risky Prasetyo**, built with Next.js. It showca
 ## Features
 
 - Responsive home page with hero, project, about, and gallery sections
-- Projects page populated from the public GitHub API for [@Riskypr](https://github.com/Riskypr)
-- Recent repositories and project details, including language, topics, stars, forks, and demo links when available
-- Static featured-project data as a fallback on the home page
-- Contact panel, social links, interactive navigation, and music player
-- GitHub data revalidated periodically by Next.js
+- Home and Projects pages synced with the public GitHub API for [@Riskypr](https://github.com/Riskypr), sorted by the most recently pushed repositories (`pushed_at`)
+- Interactive project detail modal with a dark browser-frame preview, summary, repository stats (last push date, primary stack, stars/forks), tech tags, and GitHub/Live Demo links
+- Static featured-project data (`src/constants/projects.ts`) as a fallback on the home page
+- Contact panel, social links, interactive dock navigation, and a flippable monochrome vinyl music player with synced `.lrc` lyrics
+- GitHub data cached and revalidated every 5 minutes by Next.js
 
 ## Tech stack
 
@@ -57,7 +57,7 @@ The home page is assembled in `app/page.tsx`, while `app/projects/page.tsx` disp
 
 ## GitHub projects
 
-The project list is fetched server-side from the public GitHub API for `Riskypr`, so no API token or environment variable is required. The home page shows up to four repositories; the Projects page lists all repositories. GitHub data is cached and refreshed periodically. If the API request fails, the home page falls back to the featured projects in `src/constants/projects.ts`.
+The project list is fetched server-side from the public GitHub API for `Riskypr` (`sort=pushed&direction=desc`), so no API token or environment variable is required. The home page displays the 4 most recently pushed repositories, while the Projects page lists all public repositories. GitHub data is cached and revalidated every 5 minutes (`revalidate = 300`). If the API request fails, the home page falls back to the featured projects in `src/constants/projects.ts`.
 
 ## Deployment
 
