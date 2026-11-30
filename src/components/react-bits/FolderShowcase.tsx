@@ -181,10 +181,15 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                 transition={{ type: "spring", damping: 28, stiffness: 320 }}
                                 className="relative z-10 flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_24px_70px_rgba(0,0,0,0.28)] md:rounded-[28px]"
                             >
+                                {/* Mobile Drag Handle */}
+                                <div className="flex justify-center pt-2.5 pb-0.5 md:hidden">
+                                    <span className="h-1 w-9 rounded-full bg-neutral-200" />
+                                </div>
+
                                 {/* Header Modal */}
-                                <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-5 py-4 sm:px-6">
+                                <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3.5 sm:px-6 sm:py-4">
                                     <div className="flex min-w-0 items-center gap-3">
-                                        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white shadow-sm">
+                                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-neutral-900 text-white shadow-sm md:rounded-full">
                                             <Layers className="size-4" />
                                         </div>
                                         <div className="min-w-0 text-left">
@@ -213,7 +218,7 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                 </div>
 
                                 {/* Body Scrollable */}
-                                <div className="flex flex-col gap-5 overflow-y-auto px-5 py-5 text-left sm:px-6">
+                                <div className="flex flex-col gap-4 overflow-y-auto px-4 py-4 text-left sm:gap-5 sm:px-6 sm:py-5">
                                     {/* Dark Browser Mockup Preview */}
                                     <div className="overflow-hidden rounded-2xl border border-neutral-800/80 bg-[#141416] text-white shadow-inner">
                                         {/* Top Browser Bar */}
@@ -263,48 +268,48 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                                 )}
                                             </div>
                                         ) : (
-                                            <div className="px-4 py-8 sm:px-5 sm:py-10">
-                                                <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-                                                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
-                                                        <div className="flex items-center justify-between gap-2">
-                                                            <span className="text-[9px] font-semibold uppercase tracking-wider text-neutral-400">
+                                            <div className="px-3 py-6 sm:px-5 sm:py-10">
+                                                <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                                                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-2.5 sm:p-3">
+                                                        <div className="flex items-center justify-between gap-1.5">
+                                                            <span className="text-[8px] font-semibold uppercase tracking-wider text-neutral-400 sm:text-[9px]">
                                                                 Status
                                                             </span>
-                                                            <span className="text-[11px] font-bold text-white">
+                                                            <span className="text-[10px] font-bold text-white sm:text-[11px]">
                                                                 {project.liveUrl ? "Live" : "Repo"}
                                                             </span>
                                                         </div>
-                                                        <div className="mt-3 space-y-1.5">
+                                                        <div className="mt-2.5 space-y-1.5 sm:mt-3">
                                                             <div className="h-1.5 w-4/5 rounded-full bg-white/[0.07]" />
                                                             <div className="h-1.5 w-3/5 rounded-full bg-white/[0.04]" />
                                                         </div>
                                                     </div>
 
-                                                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
-                                                        <div className="flex items-center justify-between gap-2">
-                                                            <span className="text-[9px] font-semibold uppercase tracking-wider text-neutral-400">
+                                                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-2.5 sm:p-3">
+                                                        <div className="flex items-center justify-between gap-1.5">
+                                                            <span className="text-[8px] font-semibold uppercase tracking-wider text-neutral-400 sm:text-[9px]">
                                                                 Stack
                                                             </span>
-                                                            <span className="truncate text-[11px] font-bold text-white">
+                                                            <span className="truncate text-[10px] font-bold text-white sm:text-[11px]">
                                                                 {project.language || techList[0] || "Web"}
                                                             </span>
                                                         </div>
-                                                        <div className="mt-3 space-y-1.5">
+                                                        <div className="mt-2.5 space-y-1.5 sm:mt-3">
                                                             <div className="h-1.5 w-full rounded-full bg-white/[0.07]" />
                                                             <div className="h-1.5 w-2/3 rounded-full bg-white/[0.04]" />
                                                         </div>
                                                     </div>
 
-                                                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
-                                                        <div className="flex items-center justify-between gap-2">
-                                                            <span className="text-[9px] font-semibold uppercase tracking-wider text-neutral-400">
+                                                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-2.5 sm:p-3">
+                                                        <div className="flex items-center justify-between gap-1.5">
+                                                            <span className="text-[8px] font-semibold uppercase tracking-wider text-neutral-400 sm:text-[9px]">
                                                                 {project.stars !== undefined ? "Stars" : "Tags"}
                                                             </span>
-                                                            <span className="text-[11px] font-bold text-white">
+                                                            <span className="text-[10px] font-bold text-white sm:text-[11px]">
                                                                 {project.stars !== undefined ? project.stars : techList.length}
                                                             </span>
                                                         </div>
-                                                        <div className="mt-3 space-y-1.5">
+                                                        <div className="mt-2.5 space-y-1.5 sm:mt-3">
                                                             <div className="h-1.5 w-3/4 rounded-full bg-white/[0.07]" />
                                                             <div className="h-1.5 w-1/2 rounded-full bg-white/[0.04]" />
                                                         </div>
@@ -314,12 +319,13 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                         )}
 
                                         {/* Bottom Browser Bar */}
-                                        <div className="flex items-center justify-between border-t border-white/[0.05] px-4 py-2.5 text-[11px]">
-                                            <span className="font-mono text-neutral-400">
+                                        <div className="flex items-center justify-between border-t border-white/[0.05] px-3.5 py-2 text-[10px] sm:px-4 sm:py-2.5 sm:text-[11px]">
+                                            <span className="inline-flex items-center gap-1.5 font-mono text-neutral-400">
+                                                <span className="size-1.5 rounded-full bg-emerald-400 md:hidden" />
                                                 Status: {project.liveUrl ? "Production Live" : "Public Repository"}
                                             </span>
                                             <span className="inline-flex items-center gap-1.5 font-medium text-white">
-                                                <span className="size-1.5 rounded-full bg-white" />
+                                                <span className="hidden size-1.5 rounded-full bg-white md:inline-block" />
                                                 {project.repoUrl ? "GitHub Sync" : "Featured Build"}
                                             </span>
                                         </div>
@@ -336,41 +342,46 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                     </div>
 
                                     {/* 3 Info Cards */}
-                                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                                        <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/90 p-3.5">
-                                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                                                {formattedPushDate ? "Last Push" : "Status"}
-                                            </span>
-                                            <p className="mt-1 truncate text-sm font-bold text-neutral-950">
-                                                {formattedPushDate || (project.liveUrl ? "Live App" : "Showcase")}
-                                            </p>
-                                            <span className="mt-0.5 block text-[11px] text-neutral-500">
-                                                {project.repoUrl ? "GitHub Synced" : "Production Ready"}
-                                            </span>
-                                        </div>
+                                    <div>
+                                        <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400 md:hidden">
+                                            Metrik Kunci
+                                        </span>
+                                        <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                                            <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/90 p-2.5 sm:p-3.5">
+                                                <span className="block truncate text-[9px] font-semibold uppercase tracking-wider text-neutral-400 sm:text-[10px]">
+                                                    {formattedPushDate ? "Last Push" : "Status"}
+                                                </span>
+                                                <p className="mt-1 truncate text-xs font-bold text-neutral-950 sm:text-sm">
+                                                    {formattedPushDate || (project.liveUrl ? "Live App" : "Showcase")}
+                                                </p>
+                                                <span className="mt-0.5 block truncate text-[10px] text-neutral-500 sm:text-[11px]">
+                                                    {project.repoUrl ? "GitHub Synced" : "Production"}
+                                                </span>
+                                            </div>
 
-                                        <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/90 p-3.5">
-                                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                                                Primary Stack
-                                            </span>
-                                            <p className="mt-1 truncate text-sm font-bold text-neutral-950">
-                                                {project.language || techList[0] || "Web"}
-                                            </p>
-                                            <span className="mt-0.5 block text-[11px] text-neutral-500">
-                                                {techList.length} {techList.length > 1 ? "Technologies" : "Technology"}
-                                            </span>
-                                        </div>
+                                            <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/90 p-2.5 sm:p-3.5">
+                                                <span className="block truncate text-[9px] font-semibold uppercase tracking-wider text-neutral-400 sm:text-[10px]">
+                                                    Stack
+                                                </span>
+                                                <p className="mt-1 truncate text-xs font-bold text-neutral-950 sm:text-sm">
+                                                    {project.language || techList[0] || "Web"}
+                                                </p>
+                                                <span className="mt-0.5 block truncate text-[10px] text-neutral-500 sm:text-[11px]">
+                                                    {techList.length} {techList.length > 1 ? "Techs" : "Tech"}
+                                                </span>
+                                            </div>
 
-                                        <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/90 p-3.5">
-                                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                                                {project.stars !== undefined ? "Community" : "Access"}
-                                            </span>
-                                            <p className="mt-1 truncate text-sm font-bold text-neutral-950">
-                                                {project.stars !== undefined ? `${project.stars} Stars` : "Public"}
-                                            </p>
-                                            <span className="mt-0.5 block text-[11px] text-neutral-500">
-                                                {project.forks !== undefined ? `${project.forks} Forks` : "Open Access"}
-                                            </span>
+                                            <div className="rounded-2xl border border-neutral-200/70 bg-neutral-50/90 p-2.5 sm:p-3.5">
+                                                <span className="block truncate text-[9px] font-semibold uppercase tracking-wider text-neutral-400 sm:text-[10px]">
+                                                    {project.stars !== undefined ? "Community" : "Access"}
+                                                </span>
+                                                <p className="mt-1 truncate text-xs font-bold text-neutral-950 sm:text-sm">
+                                                    {project.stars !== undefined ? `${project.stars} Stars` : "Public"}
+                                                </p>
+                                                <span className="mt-0.5 block truncate text-[10px] text-neutral-500 sm:text-[11px]">
+                                                    {project.forks !== undefined ? `${project.forks} Forks` : "Open Access"}
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -393,12 +404,12 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                 </div>
 
                                 {/* Footer Action Bar */}
-                                <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-neutral-100 bg-white px-5 py-4 sm:px-6">
-                                    <div className="flex flex-wrap items-center gap-2">
+                                <div className="flex flex-col-reverse gap-2.5 border-t border-neutral-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4 md:flex-row md:items-center md:justify-between">
+                                    <div className="flex w-full items-center gap-2 md:w-auto">
                                         <button
                                             type="button"
                                             onClick={() => setIsOpen(false)}
-                                            className="cursor-pointer rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-black"
+                                            className="flex-1 cursor-pointer rounded-full border border-neutral-200 bg-white px-3.5 py-2.5 text-center text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-black md:flex-none md:rounded-xl md:py-2"
                                         >
                                             Tutup
                                         </button>
@@ -408,7 +419,7 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                                 href={project.repoUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 hover:text-black"
+                                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 hover:text-black md:flex-none md:rounded-xl md:py-2"
                                             >
                                                 <Code className="size-3.5" />
                                                 <span>GitHub</span>
@@ -420,7 +431,7 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                                 href={project.liveUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 hover:text-black"
+                                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 hover:text-black md:flex-none md:rounded-xl md:py-2"
                                             >
                                                 <ExternalLink className="size-3.5" />
                                                 <span>Live Demo</span>
@@ -433,7 +444,7 @@ export default function FolderShowcase({ project }: FolderShowcaseProps) {
                                             href={primaryActionUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="group inline-flex items-center gap-2 rounded-full bg-neutral-950 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-neutral-800"
+                                            className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-neutral-800 md:w-auto md:py-2.5"
                                         >
                                             <span>{project.liveUrl ? "Kunjungi Live Demo" : "Lihat Repository"}</span>
                                             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
