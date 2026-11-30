@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/logo.png" alt="Risky Prasetyo Portfolio Logo" width="96" />
+</p>
+
 # Risky Prasetyo — Portfolio
 
 Personal portfolio website for **Risky Prasetyo**, built with Next.js. It showcases selected work, public GitHub repositories, experience, education, activities, and contact links.
