@@ -41,53 +41,92 @@ function parseLyrics(lrc: string): LyricLine[] {
         .sort((a, b) => a.time - b.time);
 }
 
-function lyricToCode(text: string): string {
-    const line = text.toLowerCase();
+function toCamelCase(words: string[]): string {
+    const cleaned = words
+        .map((w) => w.replace(/[^a-zA-Z0-9]/g, ""))
+        .filter(Boolean);
+    if (cleaned.length === 0) return "lyric";
+    const [first, ...rest] = cleaned;
+    const base =
+        first.toLowerCase() +
+        rest.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join("");
+    return /^\d/.test(base) ? `_${base}` : base;
+}
 
-    if (/(bintang|star)/.test(line) && /(jatuh|fall)/.test(line)) return "sky.stars.stopFalling();";
-    if (/(harapan|hope)/.test(line) && /(runtuh|collapse|fall)/.test(line)) return "hope.rebuild({ pieceByPiece: true });";
-    if (/(napas|breath)/.test(line)) return "breath.restore({ remaining: 0.5 });";
-    if (/(racun|poison)/.test(line)) return "return poison.toSender();";
-    if (/(cinta|love)/.test(line) && /(mati|die|end)/.test(line)) return 'heart.accept("goodbye");';
-    if (/(rangga)/.test(line)) return "rangga.chooseOwnPath();";
-    if (/(purnama|moon)/.test(line)) return "moon.fadeOut({ duration: Infinity });";
-    if (/(sepi|sunyi|silence|alone)/.test(line)) return "silence.settleInto(" + (/(pilih|choose)/.test(line) ? '"home"' : '"memory"') + ");";
-    if (/(lepas|release|let go)/.test(line)) return "heart.release({ gently: true });";
-    if (/(cahaya|light|terang)/.test(line)) return "light.passThrough(" + (/(retak|crack)/.test(line) ? '"cracked_heart"' : '"the_dark"') + ");";
-    if (/(janji|berjanji|promise)/.test(line)) return "promise.keepAlive();";
-    if (/(langkah|step|journey)/.test(line)) return "journey.continue({ destination: null });";
-    if (/(kereta|train)/.test(line)) return "train.arrive({ lastRide: true });";
-    if (/(sekian|terima kasih|thank you)/.test(line)) return "chapter.close({ gratitude: true });";
-    if (/(sampai jumpa|see you)/.test(line)) return 'return "until another day";';
-    if (/(senja|sunset)/.test(line)) return "become({ beautiful: true, temporary: true });";
-    if (/(angin|wind)/.test(line)) return "northWind.moveWithoutPermission();";
-    if (/(genggam|grasp|hold)/.test(line) && /(percuma|futile|don't hold)/.test(line)) return "hands.release({ nothingLeftToProve: true });";
-    if (/(sementara|temporary)/.test(line)) return "beauty.expire({ gracefully: true });";
-    if (/(hold)/.test(line) && /(know)/.test(line)) return "boundaries.enforce({ noAssumptions: true });";
-    if (/(street light)/.test(line)) return "streetLight.flicker({ againstTheDark: true });";
-    if (/(damage|hurt|luka)/.test(line)) return "damage.surface({ readyToHeal: false });";
-    if (/(sirna|memudar|fade|flicker)/.test(line)) return "memory.fade({ keepTheFeeling: true });";
-    if (/(enggan|tak sempurna|imperfect)/.test(line)) return "harmony.accept({ imperfect: true });";
-    if (/(tempo|uptight)/.test(line)) return "tempo.adjust({ tension: 0.72 });";
-    if (/(everyone|semua|gone)/.test(line) && /(gone|pergi|everyone|semua)/.test(line)) return "scene.clear({ keep: [\"you\", \"the_truth\"] });";
-    if (/(know|tahu|truth)/.test(line) && /(both|berdua|part|bagian)/.test(line)) return "truth.sharedBetween({ us: 2 });";
-    if (/(ticket|carousel|escape)/.test(line)) return "escape.loop({ destination: \"somewhere_else\" });";
-    if (/(baggage|beban)/.test(line)) return "baggage.unload({ notMine: true });";
-    if (/(father|ayah)/.test(line)) return "boundaries.define({ role: \"not_mine\" });";
-    if (/(damage|hurt|luka)/.test(line)) return "damage.surface({ readyToHeal: false });";
-    if (/(magic|ajaib)/.test(line)) return "memory.preserve({ bestVersion: true });";
-    if (/(moment|waktu|time)/.test(line) && /(calm|tenang)/.test(line)) return "moment.stabilize();";
-    if (/(christmas)/.test(line) && /(call)/.test(line)) return 'phone.block("Christmas");';
-    if (/(calm|tenang)/.test(line)) return "moment.stabilize();";
-    if (/(anger|marah)/.test(line)) return "anger.persist();";
-    if (/(mine|yours|milik)/.test(line)) return "ownership.revoke({ self: true });";
-    if (/(tell|cerita|rahasia|secret)/.test(line)) return "secrets.stayBetweenUs();";
-    if (/(burn|bakar)/.test(line)) return "chooseToBurn({ forever: true });";
-    if (/(died|mati|dead)/.test(line)) return "heart.shutdown({ speed: \"slow\" });";
-    if (/(haunted|hantu)/.test(line)) return "memory.run({ location: \"old_home\" });";
+function formatLyricAsCode(text: string, index: number): string {
+    const trimmed = text.trim();
+    const commaIdx = trimmed.indexOf(",");
 
-    const words = line.match(/[a-z0-9]+/g)?.slice(0, 3).join("_") || "this_moment";
-    return `story.remember("${words}");`;
+    // Split on comma when both sides are meaningful, e.g. "Merry Christmas, please don't call"
+    if (commaIdx > 0 && commaIdx < trimmed.length - 2) {
+        const left = trimmed.slice(0, commaIdx).trim();
+        const right = trimmed.slice(commaIdx + 1).trim();
+        const fnName = toCamelCase(left.split(/\s+/).slice(0, 3));
+        const arg = JSON.stringify(right);
+        return index % 2 === 0 ? `${fnName}(${arg});` : `const ${fnName} = ${arg};`;
+    }
+
+    const words = trimmed.split(/\s+/).filter(Boolean);
+    if (words.length <= 1) {
+        return `return ${JSON.stringify(trimmed)};`;
+    }
+
+    if (words.length === 2) {
+        const fnName = toCamelCase([words[0]]);
+        return `${fnName}(${JSON.stringify(words[1])});`;
+    }
+
+    const headCount = words[0].length <= 3 && words.length >= 4 ? 2 : 1;
+    const head = words.slice(0, headCount);
+    const tail = words.slice(headCount).join(" ");
+    const ident = toCamelCase(head);
+    const tailStr = JSON.stringify(tail);
+
+    switch (index % 4) {
+        case 0:
+            return `${ident}(${tailStr});`;
+        case 1:
+            return `const ${ident} = ${tailStr};`;
+        case 2:
+            return `return ${ident}(${tailStr});`;
+        default:
+            return `await ${ident}(${tailStr});`;
+    }
+}
+
+const CODE_TOKEN_REGEX = /("[^"]*"|\b(?:const|return|await|if|function)\b|\b[a-zA-Z_][a-zA-Z0-9_]*(?=\())/g;
+
+function renderHighlightedCode(code: string, isActive: boolean) {
+    const parts = code.split(CODE_TOKEN_REGEX);
+    return parts.map((part, idx) => {
+        if (!part) return null;
+        if (part.startsWith('"')) {
+            return (
+                <span key={idx} className={isActive ? "text-[#c3e88d]" : "text-white/40"}>
+                    {part}
+                </span>
+            );
+        }
+        if (/^(const|return|await|if|function)$/.test(part)) {
+            return (
+                <span key={idx} className={isActive ? "text-[#c792ea]" : "text-white/40"}>
+                    {part}
+                </span>
+            );
+        }
+        if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(part) && parts[idx + 1]?.startsWith("(")) {
+            return (
+                <span key={idx} className={isActive ? "text-[#82aaff]" : "text-white/45"}>
+                    {part}
+                </span>
+            );
+        }
+        return (
+            <span key={idx} className={isActive ? "text-[#89ddff]" : "text-white/35"}>
+                {part}
+            </span>
+        );
+    });
 }
 
 export default function MusicPlayer() {
@@ -128,7 +167,7 @@ export default function MusicPlayer() {
     const visibleLyrics = activeLyricIndex >= 0
         ? lyrics.slice(Math.max(0, activeLyricIndex - 2), activeLyricIndex + 1)
         : [];
-    const activeCode = activeLyric ? lyricToCode(activeLyric.text) : "";
+    const activeCode = activeLyric ? formatLyricAsCode(activeLyric.text, activeLyricIndex) : "";
     const typingKey = activeLyric ? `${selectedTrack.id}:${activeLyric.time}` : "";
     const [typedCodeState, setTypedCodeState] = useState({ key: "", value: "" });
     const typedCode = typedCodeState.key === typingKey ? typedCodeState.value : "";
@@ -216,19 +255,23 @@ export default function MusicPlayer() {
                         <span className="size-2 rounded-full bg-[#febc2e]" />
                         <span className="size-2 rounded-full bg-[#28c840]" />
                         <span className="ml-2 rounded-md border border-white/[0.08] bg-white/[0.045] px-2 py-1 font-mono text-[9px] text-white/65">
-                            feelings.js
+                            lyrics.js
                         </span>
                     </div>
 
                     <div className="px-3 py-2.5 font-mono text-[10px] leading-[1.8] sm:px-4 sm:text-[11px]">
                         <div className="flex gap-3 text-white/75">
                             <span className="w-4 shrink-0 select-none text-right text-white/25">01</span>
-                            <span><span className="text-[#c792ea]">function</span> <span className="text-[#82aaff]">translateFeeling</span>() <span className="text-white/50">{`{`}</span></span>
+                            <span>
+                                <span className="text-[#c792ea]">function</span>{" "}
+                                <span className="text-[#82aaff]">playLyrics</span>
+                                <span className="text-white/50">() {`{`}</span>
+                            </span>
                         </div>
                         {visibleLyrics.map((line, index) => {
                             const lyricIndex = Math.max(0, activeLyricIndex - visibleLyrics.length + 1) + index;
                             const isActive = lyricIndex === activeLyricIndex;
-                            const code = isActive ? typedCode : lyricToCode(line.text);
+                            const code = isActive ? typedCode : formatLyricAsCode(line.text, lyricIndex);
 
                             return (
                                 <div
@@ -240,11 +283,7 @@ export default function MusicPlayer() {
                                         {String(index + 2).padStart(2, "0")}
                                     </span>
                                     <span className="min-w-0 break-words pl-3">
-                                        <span className="text-[#89ddff]">{code.split(/("[^"]*")/g).map((part, partIndex) => (
-                                            part.startsWith('"') && part.endsWith('"')
-                                                ? <span key={partIndex} className="text-[#c3e88d]">{part}</span>
-                                                : <span key={partIndex}>{part}</span>
-                                        ))}</span>
+                                        {renderHighlightedCode(code, isActive)}
                                         {isActive && <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#89ddff]" />}
                                     </span>
                                 </div>
