@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Disc3, Eye, EyeOff, Headphones, Pause, Play, X } from "lucide-react";
 import TiltedCard from "../react-bits/TiltedCard";
 
@@ -9,15 +10,22 @@ const TRACKS = [
         id: "merry-christmas",
         title: "Merry Christmas, Please Don't Call",
         artist: "Bleachers",
-        src: "/Merry%20Christmas,%20Please%20Don't%20.m4a",
-        lyrics: "/Bleachers%20-%20Merry%20Christmas%2C%20Please%20Don%27t%20Call.lrc",
+        src: "/audio/Merry%20Christmas,%20Please%20Don't%20.m4a",
+        lyrics: "/lyrics/Bleachers%20-%20Merry%20Christmas%2C%20Please%20Don%27t%20Call.lrc",
     },
     {
         id: "sekian-terima-kasih",
         title: "Sekian, Terima Kasih",
         artist: "Lealona & The Jeblogs",
-        src: "/Sekian,%20Terima%20Kasih.m4a",
-        lyrics: "/Lealona%20%26%20The%20Jeblogs%20-%20Sekian,%20Terima%20Kasih.lrc",
+        src: "/audio/Sekian,%20Terima%20Kasih.m4a",
+        lyrics: "/lyrics/Lealona%20%26%20The%20Jeblogs%20-%20Sekian,%20Terima%20Kasih.lrc",
+    },
+    {
+        id: "about-you",
+        title: "About You",
+        artist: "The 1975",
+        src: "/audio/The%201975%20-%20About%20You.m4a",
+        lyrics: "/lyrics/The%201975%20-%20About%20You.lrc",
     },
 ] as const;
 
@@ -41,89 +49,85 @@ function parseLyrics(lrc: string): LyricLine[] {
         .sort((a, b) => a.time - b.time);
 }
 
-function toCamelCase(words: string[]): string {
-    const cleaned = words
-        .map((w) => w.replace(/[^a-zA-Z0-9]/g, ""))
-        .filter(Boolean);
-    if (cleaned.length === 0) return "lyric";
-    const [first, ...rest] = cleaned;
-    const base =
-        first.toLowerCase() +
-        rest.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join("");
-    return /^\d/.test(base) ? `_${base}` : base;
-}
+const KEYWORD_WORDS = new Set([
+    "and", "or", "but", "to", "of", "in", "on", "for", "with", "that", "this",
+    "the", "is", "are", "was", "were", "if", "so", "cause", "please", "never",
+    "dan", "yang", "di", "ke", "dari", "untuk", "dengan", "tapi", "namun",
+    "dalam", "tak", "jangan", "bukan", "saja", "masih", "lagi",
+]);
 
-function formatLyricAsCode(text: string, index: number): string {
-    const trimmed = text.trim();
-    const commaIdx = trimmed.indexOf(",");
+const PRONOUN_WORDS = new Set([
+    "i", "you", "we", "me", "my", "your", "our", "they", "them", "he", "she",
+    "aku", "kamu", "kita", "dia", "ku", "mu", "sendiri",
+]);
 
-    // Split on comma when both sides are meaningful, e.g. "Merry Christmas, please don't call"
-    if (commaIdx > 0 && commaIdx < trimmed.length - 2) {
-        const left = trimmed.slice(0, commaIdx).trim();
-        const right = trimmed.slice(commaIdx + 1).trim();
-        const fnName = toCamelCase(left.split(/\s+/).slice(0, 3));
-        const arg = JSON.stringify(right);
-        return index % 2 === 0 ? `${fnName}(${arg});` : `const ${fnName} = ${arg};`;
-    }
+const CONTENT_PALETTE = [
+    "text-[#82aaff]",
+    "text-[#c3e88d]",
+    "text-[#eeffff]",
+    "text-[#f78c6c]",
+];
 
-    const words = trimmed.split(/\s+/).filter(Boolean);
-    if (words.length <= 1) {
-        return `return ${JSON.stringify(trimmed)};`;
-    }
+function renderStyledLyric(text: string, isActive: boolean, lyricIndex: number) {
+    const tokens = text.split(/(\s+|[,.;:?!'"()-]+)/g);
+    let wordCounter = 0;
 
-    if (words.length === 2) {
-        const fnName = toCamelCase([words[0]]);
-        return `${fnName}(${JSON.stringify(words[1])});`;
-    }
+    return tokens.map((token, idx) => {
+        if (!token) return null;
 
-    const headCount = words[0].length <= 3 && words.length >= 4 ? 2 : 1;
-    const head = words.slice(0, headCount);
-    const tail = words.slice(headCount).join(" ");
-    const ident = toCamelCase(head);
-    const tailStr = JSON.stringify(tail);
+        if (/^\s+$/.test(token)) {
+            return <span key={idx}>{token}</span>;
+        }
 
-    switch (index % 4) {
-        case 0:
-            return `${ident}(${tailStr});`;
-        case 1:
-            return `const ${ident} = ${tailStr};`;
-        case 2:
-            return `return ${ident}(${tailStr});`;
-        default:
-            return `await ${ident}(${tailStr});`;
-    }
-}
-
-const CODE_TOKEN_REGEX = /("[^"]*"|\b(?:const|return|await|if|function)\b|\b[a-zA-Z_][a-zA-Z0-9_]*(?=\())/g;
-
-function renderHighlightedCode(code: string, isActive: boolean) {
-    const parts = code.split(CODE_TOKEN_REGEX);
-    return parts.map((part, idx) => {
-        if (!part) return null;
-        if (part.startsWith('"')) {
+        if (/^[,.;:?!'"()-]+$/.test(token)) {
             return (
-                <span key={idx} className={isActive ? "text-[#c3e88d]" : "text-white/40"}>
-                    {part}
+                <span key={idx} className={isActive ? "text-[#89ddff]" : "text-white/30"}>
+                    {token}
                 </span>
             );
         }
-        if (/^(const|return|await|if|function)$/.test(part)) {
+
+        const lower = token.toLowerCase();
+        const currentWordIndex = wordCounter;
+        wordCounter += 1;
+
+        if (!isActive) {
+            const mutedClass = currentWordIndex === 0 ? "text-white/45" : "text-white/35";
             return (
-                <span key={idx} className={isActive ? "text-[#c792ea]" : "text-white/40"}>
-                    {part}
+                <span key={idx} className={mutedClass}>
+                    {token}
                 </span>
             );
         }
-        if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(part) && parts[idx + 1]?.startsWith("(")) {
+
+        if (KEYWORD_WORDS.has(lower)) {
             return (
-                <span key={idx} className={isActive ? "text-[#82aaff]" : "text-white/45"}>
-                    {part}
+                <span key={idx} className="text-[#c792ea]">
+                    {token}
                 </span>
             );
         }
+
+        if (PRONOUN_WORDS.has(lower)) {
+            return (
+                <span key={idx} className="text-[#f07178]">
+                    {token}
+                </span>
+            );
+        }
+
+        if (/^[A-Z][a-z]+/.test(token) && currentWordIndex > 0) {
+            return (
+                <span key={idx} className="text-[#ffcb6b]">
+                    {token}
+                </span>
+            );
+        }
+
+        const colorClass = CONTENT_PALETTE[(lyricIndex + currentWordIndex) % CONTENT_PALETTE.length];
         return (
-            <span key={idx} className={isActive ? "text-[#89ddff]" : "text-white/35"}>
-                {part}
+            <span key={idx} className={colorClass}>
+                {token}
             </span>
         );
     });
@@ -167,7 +171,7 @@ export default function MusicPlayer() {
     const visibleLyrics = activeLyricIndex >= 0
         ? lyrics.slice(Math.max(0, activeLyricIndex - 2), activeLyricIndex + 1)
         : [];
-    const activeCode = activeLyric ? formatLyricAsCode(activeLyric.text, activeLyricIndex) : "";
+    const activeCode = activeLyric ? activeLyric.text : "";
     const typingKey = activeLyric ? `${selectedTrack.id}:${activeLyric.time}` : "";
     const [typedCodeState, setTypedCodeState] = useState({ key: "", value: "" });
     const typedCode = typedCodeState.key === typingKey ? typedCodeState.value : "";
@@ -250,53 +254,67 @@ export default function MusicPlayer() {
                     aria-atomic="false"
                     className="mb-3 w-[min(23rem,calc(100vw-2.5rem))] animate-lyric-enter overflow-hidden rounded-2xl border border-white/10 bg-[#111214]/95 text-left text-white shadow-[0_18px_55px_rgba(0,0,0,0.32)] backdrop-blur-2xl"
                 >
-                    <div className="flex h-9 items-center gap-1.5 border-b border-white/[0.07] bg-white/[0.035] px-3">
-                        <span className="size-2 rounded-full bg-[#ff5f57]" />
-                        <span className="size-2 rounded-full bg-[#febc2e]" />
-                        <span className="size-2 rounded-full bg-[#28c840]" />
-                        <span className="ml-2 rounded-md border border-white/[0.08] bg-white/[0.045] px-2 py-1 font-mono text-[9px] text-white/65">
-                            lyrics.js
+                    <div className="flex h-9 items-center justify-between border-b border-white/[0.07] bg-white/[0.03] px-3">
+                        <div className="flex items-center gap-1.5">
+                            <span className="size-2 rounded-full bg-[#ff5f57]" />
+                            <span className="size-2 rounded-full bg-[#febc2e]" />
+                            <span className="size-2 rounded-full bg-[#28c840]" />
+                            <span className="ml-2 rounded-t-md border-x border-t border-white/[0.08] border-t-[#82aaff] bg-[#111214] px-2.5 py-1 font-mono text-[9px] text-white/80">
+                                {selectedTrack.id}.lrc
+                            </span>
+                        </div>
+                        <span className="font-mono text-[8px] uppercase tracking-wider text-white/30">
+                            UTF-8
                         </span>
                     </div>
 
-                    <div className="px-3 py-2.5 font-mono text-[10px] leading-[1.8] sm:px-4 sm:text-[11px]">
-                        <div className="flex gap-3 text-white/75">
-                            <span className="w-4 shrink-0 select-none text-right text-white/25">01</span>
-                            <span>
-                                <span className="text-[#c792ea]">function</span>{" "}
-                                <span className="text-[#82aaff]">playLyrics</span>
-                                <span className="text-white/50">() {`{`}</span>
+                    <div className="overflow-hidden py-2 font-mono text-[10px] leading-[1.8] tracking-tight sm:text-[11px]">
+                        <div className="flex items-start gap-2.5 px-3 text-[#676e95] italic sm:px-4">
+                            <span className="w-5 shrink-0 select-none border-r border-white/[0.06] pr-2 text-right not-italic text-white/20">
+                                00
+                            </span>
+                            <span className="truncate pl-1">
+                                // {selectedTrack.artist} - {selectedTrack.title}
                             </span>
                         </div>
-                        {visibleLyrics.map((line, index) => {
-                            const lyricIndex = Math.max(0, activeLyricIndex - visibleLyrics.length + 1) + index;
-                            const isActive = lyricIndex === activeLyricIndex;
-                            const code = isActive ? typedCode : formatLyricAsCode(line.text, lyricIndex);
+                        <AnimatePresence initial={false} mode="popLayout">
+                            {visibleLyrics.map((line, index) => {
+                                const lyricIndex = Math.max(0, activeLyricIndex - visibleLyrics.length + 1) + index;
+                                const isActive = lyricIndex === activeLyricIndex;
+                                const displayLyric = isActive ? typedCode : line.text;
 
-                            return (
-                                <div
-                                    key={`${line.time}-${line.text}`}
-                                    aria-current={isActive ? "true" : undefined}
-                                    className={`flex gap-3 transition-colors duration-300 ${isActive ? "text-white" : "text-white/35"}`}
-                                >
-                                    <span className={`w-4 shrink-0 select-none text-right ${isActive ? "text-emerald-300/80" : "text-white/20"}`}>
-                                        {String(index + 2).padStart(2, "0")}
-                                    </span>
-                                    <span className="min-w-0 break-words pl-3">
-                                        {renderHighlightedCode(code, isActive)}
-                                        {isActive && <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#89ddff]" />}
-                                    </span>
-                                </div>
-                            );
-                        })}
-                        <div className="flex gap-3 text-white/50">
-                            <span className="w-4 shrink-0 select-none text-right text-white/25">{String(visibleLyrics.length + 2).padStart(2, "0")}</span>
-                            <span>{`}`}</span>
-                        </div>
+                                return (
+                                    <motion.div
+                                        key={`${selectedTrack.id}-${lyricIndex}`}
+                                        layout
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -10 }}
+                                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                                        aria-current={isActive ? "true" : undefined}
+                                        className={`flex items-start gap-2.5 px-3 transition-colors duration-300 sm:px-4 ${
+                                            isActive ? "bg-white/[0.06] text-white" : "text-white/35"
+                                        }`}
+                                    >
+                                        <span
+                                            className={`w-5 shrink-0 select-none border-r border-white/[0.06] pr-2 text-right tabular-nums ${
+                                                isActive ? "text-[#89ddff]" : "text-white/20"
+                                            }`}
+                                        >
+                                            {String(lyricIndex + 1).padStart(2, "0")}
+                                        </span>
+                                        <span className={`min-w-0 flex-1 break-words border-l border-white/[0.07] ${lyricIndex % 3 === 1 ? "pl-4" : "pl-2.5"}`}>
+                                            {renderStyledLyric(displayLyric, isActive, lyricIndex)}
+                                            {isActive && <span className="ml-0.5 inline-block h-[1em] w-[6px] translate-y-[2px] animate-pulse bg-[#89ddff]/80" />}
+                                        </span>
+                                    </motion.div>
+                                );
+                            })}
+                        </AnimatePresence>
                     </div>
-                    <div className="flex items-center justify-between border-t border-white/[0.07] px-3 py-2 font-mono text-[8px] text-white/40 sm:px-4">
+                    <div className="flex items-center justify-between border-t border-white/[0.07] bg-white/[0.025] px-3 py-1.5 font-mono text-[8px] text-white/45 sm:px-4">
                         <span className="max-w-[75%] truncate">{selectedTrack.artist} · {selectedTrack.title}</span>
-                        <span>{String(activeLyricIndex + 1).padStart(2, "0")}/{String(lyrics.length).padStart(2, "0")}</span>
+                        <span>Ln {String(activeLyricIndex + 1).padStart(2, "0")}/{String(lyrics.length).padStart(2, "0")}</span>
                     </div>
                 </div>
             )}

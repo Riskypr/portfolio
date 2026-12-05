@@ -1,5 +1,5 @@
 export const SHOWCASE_IMAGES = [
-    "/project-placeholder-dark.svg",
-    "/project-placeholder-charcoal.svg",
-    "/project-placeholder.svg",
+    "/placeholders/project-placeholder-dark.svg",
+    "/placeholders/project-placeholder-charcoal.svg",
+    "/placeholders/project-placeholder.svg",
 ];

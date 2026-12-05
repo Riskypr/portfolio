@@ -6,7 +6,7 @@ export const NAV_ITEMS = [
     icon: (
       <div className="flex items-center gap-2 pr-2 h-6">
         <img
-          src="/aboutMe.jpg"
+          src="/images/aboutMe.jpg"
           alt="Risky Prasetyo"
           className="w-8 h-8 rounded-full object-cover border border-neutral-200"
         />

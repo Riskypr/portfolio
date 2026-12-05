@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.png" alt="Risky Prasetyo Portfolio Logo" width="96" />
+  <img src="public/images/logo.png" alt="Risky Prasetyo Portfolio Logo" width="96" />
 </p>
 
 # Risky Prasetyo — Portfolio

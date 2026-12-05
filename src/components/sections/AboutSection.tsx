@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
@@ -43,7 +43,7 @@ export default function AboutSection() {
                 <div className="flex flex-col items-center md:items-start text-center md:text-left">
                     <div className="relative w-full h-74 aspect-[4/5] max-w-[320px] mb-6 group overflow-hidden rounded-2xl border border-neutral-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
                         <img
-                            src="/me.jpg"
+                            src="/images/me.jpg"
                             alt="Risky Prasetyo"
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                         />

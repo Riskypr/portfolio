@@ -27,9 +27,9 @@ interface GithubRepository {
 }
 
 const PLACEHOLDER_IMAGES = [
-  "/project-placeholder.svg",
-  "/project-placeholder-dark.svg",
-  "/project-placeholder-charcoal.svg",
+  "/placeholders/project-placeholder.svg",
+  "/placeholders/project-placeholder-dark.svg",
+  "/placeholders/project-placeholder-charcoal.svg",
 ];
 
 export async function getGithubProjects(limit?: number): Promise<GithubProject[]> {
