@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Disc3, Eye, EyeOff, Headphones, Pause, Play, X } from "lucide-react";
+import { Disc3, Eye, EyeOff, Headphones, ListMusic, Pause, Play, X } from "lucide-react";
 import TiltedCard from "../react-bits/TiltedCard";
 
 const TRACKS = [
@@ -139,6 +139,7 @@ export default function MusicPlayer() {
     const [isPlaying, setIsPlaying] = useState(false);
     const [isRadioVisible, setIsRadioVisible] = useState(false);
     const [isCardFlipped, setIsCardFlipped] = useState(false);
+    const [isMobilePlaylistOpen, setIsMobilePlaylistOpen] = useState(false);
     const [showLyrics, setShowLyrics] = useState(true);
     const [currentTime, setCurrentTime] = useState(0);
     const [lyrics, setLyrics] = useState<LyricLine[]>([]);
@@ -333,7 +334,7 @@ export default function MusicPlayer() {
                                     <h2 className="mt-1 text-sm font-semibold">Choose a track</h2>
                                     <p className="mt-0.5 text-[10px] text-neutral-400">Select a song to play</p>
                                 </div>
-                                <div className="space-y-1.5">
+                                <div className="space-y-1.5 overflow-y-auto pr-0.5">
                                     {TRACKS.map((track, index) => {
                                         const isSelected = track.id === selectedTrack.id;
 
@@ -434,51 +435,137 @@ export default function MusicPlayer() {
                     </TiltedCard>
                 </div>
 
-                <div className="flex items-center gap-2 md:hidden">
-                    {isPlaying && (
+                <div className="flex flex-col items-end gap-2.5 md:hidden">
+                    <AnimatePresence>
+                        {isMobilePlaylistOpen && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                className="w-[min(17rem,calc(100vw-2.5rem))] rounded-[22px] border border-white/80 bg-white/95 p-4 text-left text-neutral-900 shadow-[0_20px_50px_rgba(0,0,0,0.18)] backdrop-blur-2xl"
+                            >
+                                <div className="mb-3 flex items-start justify-between gap-2">
+                                    <div>
+                                        <span className="block text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-500">
+                                            Portfolio radio
+                                        </span>
+                                        <h2 className="mt-0.5 text-sm font-semibold">Choose a track</h2>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsMobilePlaylistOpen(false)}
+                                        aria-label="Tutup playlist"
+                                        className="flex size-7 shrink-0 items-center justify-center rounded-full border border-neutral-200/80 bg-white text-neutral-500 transition hover:text-neutral-950"
+                                    >
+                                        <X className="size-3.5" />
+                                    </button>
+                                </div>
+
+                                <div className="max-h-52 space-y-1.5 overflow-y-auto pr-0.5">
+                                    {TRACKS.map((track, index) => {
+                                        const isSelected = track.id === selectedTrack.id;
+
+                                        return (
+                                            <button
+                                                key={track.id}
+                                                type="button"
+                                                onClick={() => void chooseTrack(track)}
+                                                aria-label={`${isSelected && isPlaying ? "Pause" : "Play"} ${track.title} by ${track.artist}`}
+                                                aria-pressed={isSelected}
+                                                className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 ${
+                                                    isSelected ? "bg-neutral-950 text-white" : "hover:bg-neutral-100"
+                                                }`}
+                                            >
+                                                <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${isSelected ? "bg-white/15" : "bg-neutral-100"}`}>
+                                                    {isSelected && isPlaying ? (
+                                                        <Pause className="size-3 fill-current" />
+                                                    ) : isSelected ? (
+                                                        <Play className="ml-0.5 size-3 fill-current" />
+                                                    ) : (
+                                                        <span className="text-[9px] font-medium text-neutral-500">
+                                                            {String(index + 1).padStart(2, "0")}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block truncate text-[11px] font-semibold">{track.title}</span>
+                                                    <span className={`mt-0.5 block truncate text-[9px] ${isSelected ? "text-white/60" : "text-neutral-400"}`}>
+                                                        {track.artist}
+                                                    </span>
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    <div className="flex items-center gap-2">
+                        {isPlaying && (
+                            <button
+                                type="button"
+                                onClick={() => setShowLyrics((visible) => !visible)}
+                                aria-label={showLyrics ? "Hide lyrics" : "Show lyrics"}
+                                aria-pressed={showLyrics}
+                                title={showLyrics ? "Hide lyrics" : "Show lyrics"}
+                                className="flex size-10 shrink-0 items-center justify-center rounded-full border border-neutral-200/80 bg-white/90 text-neutral-600 shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur-xl transition-all duration-200 hover:border-neutral-300 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2"
+                            >
+                                {showLyrics ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                            </button>
+                        )}
+
                         <button
                             type="button"
-                            onClick={() => setShowLyrics((visible) => !visible)}
-                            aria-label={showLyrics ? "Hide lyrics" : "Show lyrics"}
-                            aria-pressed={showLyrics}
-                            title={showLyrics ? "Hide lyrics" : "Show lyrics"}
-                            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-neutral-200/80 bg-white/90 text-neutral-600 shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur-xl transition-all duration-200 hover:border-neutral-300 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2"
+                            onClick={() => setIsMobilePlaylistOpen((open) => !open)}
+                            aria-label="Pilih playlist"
+                            aria-expanded={isMobilePlaylistOpen}
+                            title="Playlist"
+                            className={`flex size-10 shrink-0 items-center justify-center rounded-full border shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 ${
+                                isMobilePlaylistOpen
+                                    ? "border-neutral-950 bg-neutral-950 text-white"
+                                    : "border-neutral-200/80 bg-white/90 text-neutral-600 hover:border-neutral-300 hover:text-neutral-950"
+                            }`}
                         >
-                            {showLyrics ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                            <ListMusic className="size-4" />
                         </button>
-                    )}
 
-                    <button
-                        type="button"
-                        onClick={togglePlayback}
-                        aria-label={isPlaying ? "Pause music" : "Play music"}
-                        aria-pressed={isPlaying}
-                        className={`group flex shrink-0 items-center gap-3 rounded-full border border-neutral-200/80 bg-white/90 text-left shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-[0_12px_36px_rgba(0,0,0,0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 ${
-                            isPlaying ? "w-[184px] justify-start py-2.5 pl-3 pr-4" : "w-10 justify-center p-0"
-                        }`}
-                    >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-white transition-transform duration-300 group-hover:scale-105">
-                            {isPlaying ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
-                        </span>
-                        {isPlaying && (
-                            <span className="min-w-0 flex-1">
-                                <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-neutral-900">
-                                    NOW PLAYING
-                                    <Disc3 className="size-3 animate-spin text-neutral-400" style={{ animationDuration: "4s" }} />
-                                </span>
-                                <span className="mt-0.5 block truncate text-[10px] text-neutral-400">{selectedTrack.title}</span>
+                        <button
+                            type="button"
+                            onClick={togglePlayback}
+                            aria-label={isPlaying ? "Pause music" : "Play music"}
+                            aria-pressed={isPlaying}
+                            className={`group flex shrink-0 items-center gap-3 rounded-full border border-neutral-200/80 bg-white/90 text-left shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-[0_12px_36px_rgba(0,0,0,0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 ${
+                                isPlaying ? "w-[172px] justify-start py-2.5 pl-3 pr-4" : "w-10 justify-center p-0"
+                            }`}
+                        >
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-white transition-transform duration-300 group-hover:scale-105">
+                                {isPlaying ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
                             </span>
-                        )}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setIsRadioVisible(false)}
-                        aria-label="Hide Portfolio radio"
-                        title="Hide Portfolio radio"
-                        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-neutral-200/80 bg-white/90 text-neutral-500 shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur-xl transition hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2"
-                    >
-                        <X className="size-4" />
-                    </button>
+                            {isPlaying && (
+                                <span className="min-w-0 flex-1">
+                                    <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-neutral-900">
+                                        NOW PLAYING
+                                        <Disc3 className="size-3 animate-spin text-neutral-400" style={{ animationDuration: "4s" }} />
+                                    </span>
+                                    <span className="mt-0.5 block truncate text-[10px] text-neutral-400">{selectedTrack.title}</span>
+                                </span>
+                            )}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setIsMobilePlaylistOpen(false);
+                                setIsRadioVisible(false);
+                            }}
+                            aria-label="Hide Portfolio radio"
+                            title="Hide Portfolio radio"
+                            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-neutral-200/80 bg-white/90 text-neutral-500 shadow-[0_8px_30px_rgba(0,0,0,0.10)] backdrop-blur-xl transition hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2"
+                        >
+                            <X className="size-4" />
+                        </button>
+                    </div>
                 </div>
                     </>
                 ) : (
