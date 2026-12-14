@@ -108,8 +108,8 @@ export default function ContactPanel() {
 
                                 <div className="mt-9 flex items-center gap-3">
                                     <img
-                                        src="/me.png"
-                                        alt=""
+                                        src="/images/me.jpg"
+                                        alt="Risky Prasetyo"
                                         className="size-14 rounded-full border border-neutral-200 object-cover"
                                     />
                                     <div>
