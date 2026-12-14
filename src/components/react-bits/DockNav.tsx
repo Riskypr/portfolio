@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { cn } from "@/src/lib/utils";
 import { OPEN_CONTACT_PANEL_EVENT } from "@/src/constants/contact";
@@ -12,15 +13,38 @@ interface DockNavProps {
 }
 
 export default function DockNav({ items, className }: DockNavProps) {
+  const pathname = usePathname();
+  const router = useRouter();
   const mouseX = useMotionValue(Infinity);
   const [mounted, setMounted] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
+  const [activeSection, setActiveSection] = useState<"home" | "about">("home");
   const scrollTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previousScrollY = useRef(0);
 
   useEffect(() => {
     setMounted(true);
+
+    const updateActiveSection = () => {
+      if (pathname !== "/") return;
+      const aboutElement = document.getElementById("about");
+      if (!aboutElement) {
+        setActiveSection("home");
+        return;
+      }
+      const rect = aboutElement.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.45) {
+        setActiveSection("about");
+      } else {
+        setActiveSection("home");
+      }
+    };
+
+    updateActiveSection();
+
     const handleScroll = () => {
+      updateActiveSection();
+
       const currentScrollY = window.scrollY;
       const isScrollingDown = currentScrollY > previousScrollY.current;
       previousScrollY.current = currentScrollY;
@@ -45,22 +69,55 @@ export default function DockNav({ items, className }: DockNavProps) {
       window.removeEventListener("scroll", handleScroll);
       if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
     };
-  }, []);
+  }, [pathname]);
 
-  // Handler fungsi untuk eksekusi smooth scroll melewati batas offset atas navbar
+  const isItemActive = (item: { href: string; isStatic?: boolean; isContact?: boolean }) => {
+    if (item.isStatic || item.isContact) return false;
+    if (item.href === "/projects" || item.href === "projects") {
+      return pathname.startsWith("/projects");
+    }
+    if (item.href === "/#about" || item.href === "#about") {
+      return pathname === "/" && activeSection === "about";
+    }
+    if (item.href === "/") {
+      return pathname === "/" && activeSection === "home";
+    }
+    return false;
+  };
+
+  // Handler fungsi untuk eksekusi smooth scroll & navigasi lintas halaman
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    // Jalankan fungsi kustom hanya untuk jangkar internal halaman (#)
-    if (href.startsWith("#")) {
+    if (href === "/" && pathname === "/") {
       e.preventDefault();
-      const targetId = href.replace("#", "");
-      const targetElement = document.getElementById(targetId);
-      
-      if (targetElement) {
-        targetElement.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setActiveSection("home");
+      return;
+    }
+
+    if (href.startsWith("#") || href.startsWith("/#")) {
+      e.preventDefault();
+      const targetId = href.replace(/^\/?#/, "");
+
+      if (pathname === "/") {
+        const targetElement = document.getElementById(targetId);
+        if (targetElement) {
+          targetElement.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+          if (targetId === "about" || targetId === "home") {
+            setActiveSection(targetId);
+          }
+        }
+      } else {
+        router.push(`/#${targetId}`);
       }
+      return;
+    }
+
+    if (href.startsWith("/") && href !== pathname) {
+      e.preventDefault();
+      router.push(href);
     }
   };
 
@@ -148,6 +205,7 @@ export default function DockNav({ items, className }: DockNavProps) {
                   href={item.href}
                   mouseX={mouseX}
                   label={item.label}
+                  isActive={isItemActive(item)}
                   onClick={(e) => {
                     if (item.isContact) {
                       e.preventDefault();
@@ -172,12 +230,14 @@ function DockIcon({
   href,
   mouseX,
   label,
+  isActive = false,
   children,
   onClick,
 }: {
   href: string;
   mouseX: any;
   label: string;
+  isActive?: boolean;
   children: React.ReactNode;
   onClick: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
@@ -197,16 +257,37 @@ function DockIcon({
       ref={ref}
       href={href}
       onClick={onClick}
+      aria-current={isActive ? "page" : undefined}
       style={{ width, height }}
-      className="relative group flex items-center justify-center rounded-4xl text-neutral-500 hover:text-black hover:bg-neutral-50 border border-transparent hover:border-neutral-200/50 transition-colors duration-300"
+      className={cn(
+        "relative group flex items-center justify-center rounded-4xl border transition-colors duration-300",
+        isActive
+          ? "text-white border-transparent"
+          : "text-neutral-500 hover:text-black hover:bg-neutral-50 border-transparent hover:border-neutral-200/50"
+      )}
     >
+      {isActive && (
+        <motion.span
+          layoutId="dock-active-pill"
+          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+          className="absolute inset-0 rounded-4xl bg-neutral-950 shadow-sm"
+        />
+      )}
+
       <span className="absolute -bottom-8 scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] text-[10px] font-mono font-bold tracking-wider uppercase bg-black text-white px-2 py-0.5 rounded-md shadow-sm pointer-events-none whitespace-nowrap z-30">
         {label}
       </span>
       
-      <div className="text-base flex items-center justify-center pointer-events-none transition-transform duration-300 group-hover:scale-110">
+      <div className="relative z-10 text-base flex items-center justify-center pointer-events-none transition-transform duration-300 group-hover:scale-110">
         {children}
       </div>
+
+      {isActive && (
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-1.5 size-1 rounded-full bg-neutral-950"
+        />
+      )}
     </motion.a>
   );
 }

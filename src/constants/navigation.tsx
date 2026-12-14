@@ -16,7 +16,7 @@ export const NAV_ITEMS = [
       </div>
     ),
     label: "Risky Prasetyo",
-    href: "#home",
+    href: "/#home",
   },
   {
     icon: <Home className="w-3.5 h-3.5" />,
@@ -26,12 +26,12 @@ export const NAV_ITEMS = [
   {
     icon: <Folder className="w-3.5 h-3.5" />,
     label: "Projects",
-    href: "projects",
+    href: "/projects",
   },
   {
     icon: <User className="w-3.5 h-3.5" />,
     label: "About",
-    href: "#about",
+    href: "/#about",
   },
   {
     icon: <Mail className="w-3.5 h-3.5" />,
