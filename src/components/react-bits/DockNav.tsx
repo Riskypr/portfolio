@@ -247,10 +247,10 @@ function DockIcon({
     return val - bounds.x - bounds.width / 2;
   });
 
-  const widthTransform = useTransform(distance, [-150, 0, 150], [40, 60, 40]);
-  const heightTransform = useTransform(distance, [-150, 0, 150], [40, 60, 40]);
-  const width = useSpring(widthTransform, { mass: 0.1, stiffness: 180, damping: 12 });
-  const height = useSpring(heightTransform, { mass: 0.1, stiffness: 180, damping: 12 });
+  const widthTransform = useTransform(distance, [-150, 0, 150], [38, 46, 38]);
+  const heightTransform = useTransform(distance, [-150, 0, 150], [38, 46, 38]);
+  const width = useSpring(widthTransform, { mass: 0.1, stiffness: 180, damping: 14 });
+  const height = useSpring(heightTransform, { mass: 0.1, stiffness: 180, damping: 14 });
 
   return (
     <motion.a
@@ -260,34 +260,19 @@ function DockIcon({
       aria-current={isActive ? "page" : undefined}
       style={{ width, height }}
       className={cn(
-        "relative group flex items-center justify-center rounded-4xl border transition-colors duration-300",
+        "relative group flex items-center justify-center rounded-full border transition-colors duration-200",
         isActive
-          ? "text-white border-transparent"
-          : "text-neutral-500 hover:text-black hover:bg-neutral-50 border-transparent hover:border-neutral-200/50"
+          ? "bg-neutral-950 text-white border-neutral-950 shadow-sm"
+          : "text-neutral-500 hover:text-black hover:bg-neutral-100/80 border-transparent hover:border-neutral-200/60"
       )}
     >
-      {isActive && (
-        <motion.span
-          layoutId="dock-active-pill"
-          transition={{ type: "spring", stiffness: 380, damping: 30 }}
-          className="absolute inset-0 rounded-4xl bg-neutral-950 shadow-sm"
-        />
-      )}
-
       <span className="absolute -bottom-8 scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] text-[10px] font-mono font-bold tracking-wider uppercase bg-black text-white px-2 py-0.5 rounded-md shadow-sm pointer-events-none whitespace-nowrap z-30">
         {label}
       </span>
       
-      <div className="relative z-10 text-base flex items-center justify-center pointer-events-none transition-transform duration-300 group-hover:scale-110">
+      <div className="relative z-10 text-base flex items-center justify-center pointer-events-none transition-transform duration-200 group-hover:scale-105">
         {children}
       </div>
-
-      {isActive && (
-        <span
-          aria-hidden="true"
-          className="absolute -bottom-1.5 size-1 rounded-full bg-neutral-950"
-        />
-      )}
     </motion.a>
   );
 }
